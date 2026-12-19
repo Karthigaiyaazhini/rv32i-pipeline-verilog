@@ -8,10 +8,16 @@ Synthesizable 5-stage pipelined RV32I core (`IF` / `ID` / `EX` / `MEM` / `WB`) f
 * **Self-Checking Testbench** (`tb/tb_rv32i_pipeline.v`): Verifies forwarding, store/load, load-use stall, and branch flush (`0 errors`).
 
 ## Run Simulation
-```bash
-make sim
-make wave
-```
+Run `make sim` to compile and execute the self-checking testbench with Icarus Verilog, or `make wave` to open `rv32i_pipeline.vcd` in GTKWave.
 
-## Simulation Waveform
-![RV32I 5-Stage Pipeline GTKWave Waveform](docs/rv32i_pipeline_waveform.png)
+## Simulation Waveforms
+<table>
+  <tr>
+    <th>Full Pipeline Run</th>
+    <th>Hazard / Stall / Flush View</th>
+  </tr>
+  <tr>
+    <td><img src="docs/rv32i_pipeline_waveform.png" alt="Full Pipeline Waveform" width="100%"></td>
+    <td><img src="docs/rv32i_pipeline_waveform_zoom.png" alt="Pipeline Waveform View" width="100%"></td>
+  </tr>
+</table>
