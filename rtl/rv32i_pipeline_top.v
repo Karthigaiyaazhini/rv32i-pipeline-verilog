@@ -87,6 +87,7 @@ module rv32i_pipeline_top (
     wire [4:0] id_rs1    = if_id_instr[19:15];
     wire [4:0] id_rs2    = if_id_instr[24:20];
     wire [6:0] id_funct7 = if_id_instr[31:25];
+    wire [2:0] id_funct3 = if_id_instr[14:12];
 
     wire [31:0] id_imm =
         (id_opcode == 7'b0100011) ? {{20{if_id_instr[31]}}, if_id_instr[31:25], if_id_instr[11:7]} :
@@ -112,6 +113,7 @@ module rv32i_pipeline_top (
     reg [4:0]  id_ex_rs1, id_ex_rs2, id_ex_rd;
     reg        id_ex_reg_write, id_ex_mem_read, id_ex_mem_write, id_ex_alu_src, id_ex_branch;
     reg [6:0]  id_ex_funct7;
+    reg [2:0]  id_ex_funct3;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -128,6 +130,7 @@ module rv32i_pipeline_top (
             id_ex_alu_src   <= 1'b0;
             id_ex_branch    <= 1'b0;
             id_ex_funct7    <= 7'd0;
+            id_ex_funct3    <= 3'd0;
         end else if (id_ex_flush) begin
             id_ex_pc        <= 32'd0;
             id_ex_rdata1    <= 32'd0;
@@ -142,6 +145,7 @@ module rv32i_pipeline_top (
             id_ex_alu_src   <= 1'b0;
             id_ex_branch    <= 1'b0;
             id_ex_funct7    <= 7'd0;
+            id_ex_funct3    <= 3'd0;
         end else begin
             id_ex_pc        <= if_id_pc;
             id_ex_rdata1    <= id_rdata1;
@@ -156,6 +160,7 @@ module rv32i_pipeline_top (
             id_ex_alu_src   <= id_alu_src;
             id_ex_branch    <= id_branch;
             id_ex_funct7    <= id_funct7;
+            id_ex_funct3    <= id_funct3;
         end
     end
 
@@ -176,8 +181,16 @@ module rv32i_pipeline_top (
 
     wire [31:0] alu_in_b = id_ex_alu_src ? id_ex_imm : fwd_b_data;
 
-    wire [31:0] ex_alu_result = (id_ex_funct7 == 7'b0100000 && !id_ex_alu_src)
-                                ? (alu_in_a - alu_in_b) : (alu_in_a + alu_in_b);
+    wire [31:0] ex_alu_result =
+        (id_ex_funct3 == 3'b000 && id_ex_funct7 == 7'b0100000 && !id_ex_alu_src) ? (alu_in_a - alu_in_b) :
+        (id_ex_funct3 == 3'b000) ? (alu_in_a + alu_in_b) :
+        (id_ex_funct3 == 3'b001) ? (alu_in_a << alu_in_b[4:0]) :
+        (id_ex_funct3 == 3'b010) ? {{31{1'b0}}, ($signed(alu_in_a) < $signed(alu_in_b))} :
+        (id_ex_funct3 == 3'b011) ? {{31{1'b0}}, (alu_in_a < alu_in_b)} :
+        (id_ex_funct3 == 3'b100) ? (alu_in_a ^ alu_in_b) :
+        (id_ex_funct3 == 3'b110) ? (alu_in_a | alu_in_b) :
+        (id_ex_funct3 == 3'b111) ? (alu_in_a & alu_in_b) :
+                                    (alu_in_a + alu_in_b);
     reg [31:0] ex_alu_result_out_reg;
     assign ex_alu_result_out = ex_alu_result_out_reg;
 
@@ -189,7 +202,10 @@ module rv32i_pipeline_top (
         end
     end
 
-    assign branch_taken  = id_ex_branch && (alu_in_a == fwd_b_data);
+    wire branch_cond =
+        (id_ex_funct3 == 3'b001) ? (alu_in_a != fwd_b_data) :
+                                    (alu_in_a == fwd_b_data);
+    assign branch_taken  = id_ex_branch && branch_cond;
     assign branch_target = id_ex_pc + id_ex_imm;
 
     always @(posedge clk or negedge rst_n) begin
