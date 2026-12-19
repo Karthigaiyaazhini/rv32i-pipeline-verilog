@@ -18,7 +18,7 @@ module tb_rv32i_pipeline_sdf;
     );
 
     initial begin
-        $sdf_annotate("flow/runs/RUN_2026-12-19_09-43-56/final/sdf/max_ss_100C_1v60/rv32i_pipeline_top__max_ss_100C_1v60.sdf", dut);
+        $sdf_annotate("flow/runs/signoff_pass5/final/sdf/max_ss_100C_1v60/rv32i_pipeline_top__max_ss_100C_1v60.sdf", dut);
         $dumpfile("build/sim_sdf_max_ss.vcd");
         $dumpvars(0, tb_rv32i_pipeline_sdf);
     end

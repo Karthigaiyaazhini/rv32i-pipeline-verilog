@@ -178,7 +178,16 @@ module rv32i_pipeline_top (
 
     wire [31:0] ex_alu_result = (id_ex_funct7 == 7'b0100000 && !id_ex_alu_src)
                                 ? (alu_in_a - alu_in_b) : (alu_in_a + alu_in_b);
-    assign ex_alu_result_out = ex_alu_result;
+    reg [31:0] ex_alu_result_out_reg;
+    assign ex_alu_result_out = ex_alu_result_out_reg;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ex_alu_result_out_reg <= 32'd0;
+        end else begin
+            ex_alu_result_out_reg <= ex_alu_result;
+        end
+    end
 
     assign branch_taken  = id_ex_branch && (alu_in_a == fwd_b_data);
     assign branch_target = id_ex_pc + id_ex_imm;
