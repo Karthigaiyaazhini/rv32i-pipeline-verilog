@@ -114,7 +114,21 @@ module rv32i_pipeline_top (
     reg [6:0]  id_ex_funct7;
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n || id_ex_flush) begin
+        if (!rst_n) begin
+            id_ex_pc        <= 32'd0;
+            id_ex_rdata1    <= 32'd0;
+            id_ex_rdata2    <= 32'd0;
+            id_ex_imm       <= 32'd0;
+            id_ex_rs1       <= 5'd0;
+            id_ex_rs2       <= 5'd0;
+            id_ex_rd        <= 5'd0;
+            id_ex_reg_write <= 1'b0;
+            id_ex_mem_read  <= 1'b0;
+            id_ex_mem_write <= 1'b0;
+            id_ex_alu_src   <= 1'b0;
+            id_ex_branch    <= 1'b0;
+            id_ex_funct7    <= 7'd0;
+        end else if (id_ex_flush) begin
             id_ex_pc        <= 32'd0;
             id_ex_rdata1    <= 32'd0;
             id_ex_rdata2    <= 32'd0;

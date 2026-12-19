@@ -1,0 +1,16 @@
+{
+  "DESIGN_NAME": "rv32i_pipeline_top",
+  "VERILOG_FILES": [
+    "dir::../rtl/forwarding_unit.v",
+    "dir::../rtl/hazard_unit.v",
+    "dir::../rtl/rv32i_pipeline_top.v"
+  ],
+  "PNR_SDC_FILE": "dir::../spec/constraints.sdc",
+  "SIGNOFF_SDC_FILE": "dir::../spec/constraints.sdc",
+  "CLOCK_PORT": "clk",
+  "CLOCK_NET": "clk",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 500, 500],
+  "FP_CORE_UTIL": 40,
+  "PL_TARGET_DENSITY_PCT": 50
+}
