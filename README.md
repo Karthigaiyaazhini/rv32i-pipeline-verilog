@@ -23,3 +23,9 @@ Mini VLSI physical design flow hardening a 5-stage pipelined RV32I processor (`r
   - **Setup Timing:** `0.00 ns` WNS in `ff_n40C_1v95` and `tt_025C_1v80`; internal `r2r` setup positive across corners (`+0.9228 ns` in `max_ss_100C_1v60`, `52.42 MHz` / `19.08 ns` min period), with remaining setup violations isolated to `reg-out` paths on `ex_alu_result_out[31:28]` (`-0.9105 ns` WNS / `-2.2846 ns` TNS in `max_ss_100C_1v60`; `-0.5614 ns` WNS / `-0.8217 ns` TNS in `min_ss_100C_1v60`)
   - **Max Slew / Max Cap:** `0` violations in `ff_n40C_1v95` and `tt_025C_1v80`; `547` max slew and `27` max cap in `max_ss_100C_1v60` (`318` max slew and `14` max cap in `min_ss_100C_1v60`)
   - **Deliverables:** Updated `docs/rv32i_pipeline_top.gds` (`16 MB`) and `docs/rv32i_pipeline_top.png` (`76 KB`) from `flow/runs/signoff_pass3/final/`
+
+## Post-PnR Signoff (`signoff_pass4` & `signoff_pass5`) and GLS Summary
+- **RTL & Constraints:** Registered `ex_alu_result_out` (`ex_alu_result_out_reg` with async active-low reset) in `rtl/rv32i_pipeline_top.v`; `spec/constraints.sdc` sets a `20.0 ns` (`50 MHz`) clock with `0.25 ns` uncertainty.
+- **Physical Signoff (LibreLane / Sky130 HD):** Magic DRC (`0` violations), Netgen LVS (`Circuits match uniquely`), and Antenna checks all passed.
+- **Timing & DRVs (`ss_100C_1v60`):** `0` hold violations across all corners; `1` internal setup violation remains on `_7226_/Q -> _8930_/D` (`-0.2833 ns` in `max_ss_100C_1v60`, `-0.1418 ns` in `nom_ss_100C_1v60`), along with `905` max-slew and `34` max-cap violations in `max_ss_100C_1v60` (`tt_025C_1v80` and `ff_n40C_1v95` clean).
+- **Gate-Level Simulation:** Functional GLS (`iverilog -g2012 -DFUNCTIONAL -DUNIT_DELAY="#1"`) on `flow/runs/signoff_pass5/final/nl/rv32i_pipeline_top.nl.v` passed with zero `X` states; full timing/SDF back-annotation is not supported by `iverilog` on `sky130_fd_sc_hd` sequential timing checks.
