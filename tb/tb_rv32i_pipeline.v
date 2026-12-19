@@ -42,7 +42,7 @@ module tb_rv32i_pipeline;
         rst_n = 0;
         #12 rst_n = 1;
 
-        repeat (18) @(posedge clk);
+        repeat (32) @(posedge clk);
 
         check_reg(1, 32'd5);
         check_reg(2, 32'd7);
@@ -51,6 +51,13 @@ module tb_rv32i_pipeline;
         check_reg(5, 32'd17);
         check_reg(6, 32'd0);
         check_reg(7, 32'd42);
+        check_reg(8, 32'd640);
+        check_reg(9, 32'd1);
+        check_reg(10, 32'd0);
+        check_reg(11, 32'd2);
+        check_reg(12, 32'd7);
+        check_reg(13, 32'd0);
+        check_reg(14, 32'd0);
 
         if (dut.dmem[0] !== 32'd12) begin
             $display("FAIL: dmem[0] = %0d (expected 12)", dut.dmem[0]);

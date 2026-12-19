@@ -25,9 +25,17 @@ module rv32i_pipeline_top (
             imem[4] <= 32'h0000_2203; // lw   x4, 0(x0)
             imem[5] <= 32'h0012_02B3; // add  x5, x4, x1
             imem[6] <= 32'h0052_8463; // beq  x5, x5, +8
-            imem[7] <= 32'h0630_0313; // addi x6, x0, 99 (flushed)
-            imem[8] <= 32'h02A0_0393; // addi x7, x0, 42
-            for (i = 9; i < 32; i = i + 1)
+            imem[7]  <= 32'h0630_0313; // addi x6, x0, 99 (flushed)
+            imem[8]  <= 32'h02A0_0393; // addi x7, x0, 42
+            imem[9]  <= 32'h0020_9433; // sll  x8, x1, x2   (5 << 7 = 640)
+            imem[10] <= 32'h0020_A4B3; // slt  x9, x1, x2   (5 < 7 -> 1)
+            imem[11] <= 32'h0011_3533; // sltu x10, x2, x1  (7 < 5 -> 0)
+            imem[12] <= 32'h0020_C5B3; // xor  x11, x1, x2  (5 ^ 7 = 2)
+            imem[13] <= 32'h0020_E633; // or   x12, x1, x2  (5 | 7 = 7)
+            imem[14] <= 32'h0070_F6B3; // and  x13, x1, x7  (5 & 42 = 0)
+            imem[15] <= 32'h0020_9463; // bne  x1, x2, +8   (5 != 7 -> taken)
+            imem[16] <= 32'h0630_0713; // addi x14, x0, 99  (skipped/flushed)
+            for (i = 17; i < 32; i = i + 1)
                 imem[i] <= 32'h0000_0013; // NOP
         end else begin
             if (ex_mem_mem_write)
